@@ -1,4 +1,6 @@
 const PAPER_TAGS = new Set(['P', 'BR', 'EM', 'STRONG', 'OL', 'UL', 'LI'])
+// 不允许的标签不进入考生件；脚本类连同内容一起丢弃，避免正文文字外泄。
+const DROPPED_TAGS = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'IFRAME', 'OBJECT', 'NOSCRIPT'])
 
 export function proofBody(source: string): DocumentFragment {
   const input = document.createElement('template')
@@ -11,6 +13,7 @@ export function proofBody(source: string): DocumentFragment {
         continue
       }
       if (!(node instanceof Element)) continue
+      if (DROPPED_TAGS.has(node.tagName)) continue
       if (PAPER_TAGS.has(node.tagName)) {
         const element = document.createElement(node.tagName.toLowerCase())
         copy(node, element)
